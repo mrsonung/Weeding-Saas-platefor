@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina | Premium Wedding SaaS Platform</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Phosphor) -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.0.0/src/index.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e', 
+                            600: '#e11d48', 
+                            900: '#881337',
+                        },
+                        dark: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* View Management */
+        .view-section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .view-section.active { display: block; }
+        
+        /* Admin Tab Content */
+        .admin-tab-content { display: none; }
+        .admin-tab-content.active { display: block; animation: fadeIn 0.3s; }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- ================= PUBLIC NAVIGATION ================= -->
+    <nav id="public-nav" class="fixed w-full z-50 transition-all duration-300 glass">
+        <div class="container mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" onclick="navigate('home')" class="text-2xl font-serif font-bold text-brand-600 flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <i class="ph-fill ph-camera text-2xl"></i>
+                Lumina
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#" onclick="navigate('home')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Home</a>
+                <a href="#" onclick="navigate('portfolio')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Portfolio</a>
+                <a href="#" onclick="navigate('videos')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Films</a>
+                <a href="#" onclick="navigate('packages')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Packages</a>
+                <a href="#" onclick="navigate('blog')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Journal</a>
+            </div>
+
+            <!-- Auth Buttons -->
+            <div class="hidden md:flex items-center gap-4">
+                <button onclick="navigate('login')" class="text-sm font-medium text-slate-600 hover:text-brand-600 transition-colors">Log In</button>
+                <button onclick="navigate('booking')" class="px-6 py-2.5 bg-brand-600 text-white text-sm font-medium rounded-full hover:bg-brand-700 transition-all shadow-lg shadow-brand-200 transform hover:-translate-y-0.5">
+                    Book Now
+                </button>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button class="md:hidden text-slate-900 text-2xl" onclick="toggleMobileMenu()">
+                <i class="ph ph-list"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 absolute w-full left-0 top-20 p-6 shadow-xl">
+            <div class="flex flex-col space-y-4">
+                <a href="#" onclick="navigate('home'); toggleMobileMenu()" class="text-lg font-medium text-slate-800">Home</a>
+                <a href="#" onclick="navigate('portfolio'); toggleMobileMenu()" class="text-lg font-medium text-slate-800">Portfolio</a>
+                <a href="#" onclick="navigate('videos'); toggleMobileMenu()" class="text-lg font-medium text-slate-800">Films</a>
+                <a href="#" onclick="navigate('packages'); toggleMobileMenu()" class="text-lg font-medium text-slate-800">Packages</a>
+                <hr class="border-gray-100">
+                <button onclick="navigate('login'); toggleMobileMenu()" class="text-left text-lg font-medium text-brand-600">Client Portal</button>
+                <button onclick="navigate('admin'); toggleMobileMenu()" class="text-left text-lg font-medium text-slate-600">Admin Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= VIEW: HOME ================= -->
+    <div id="view-home" class="view-section active">
+        <!-- Hero -->
+        <section class="relative h-screen flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" class="w-full h-full object-cover" alt="Hero" />
+                <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60"></div>
+            </div>
+            
+            <div class="relative z-10 text-center text-white px-4 max-w-4xl mx-auto mt-16">
+                <span class="uppercase tracking-[0.3em] text-sm md:text-base mb-6 block text-brand-100 animate-slide-up">Cinematic Wedding Photography</span>
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-bold font-serif mb-8 leading-tight animate-slide-up" style="animation-delay: 0.1s;">
+                    Capture Your <br /> <span class="italic font-light">Love Story</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-200 mb-10 max-w-2xl mx-auto font-light animate-slide-up" style="animation-delay: 0.2s;">
+                    Award-winning photography and videography preserving your legacy with timeless elegance.
+                </p>
+                <div class="flex flex-col md:flex-row gap-4 justify-center animate-slide-up" style="animation-delay: 0.3s;">
+                    <button onclick="navigate('booking')" class="px-8 py-4 bg-brand-600 text-white rounded-full font-medium hover:bg-brand-700 transition-all shadow-lg shadow-brand-900/20">
+                        Book Your Date
+                    </button>
+                    <button onclick="navigate('portfolio')" class="px-8 py-4 bg-white/10 backdrop-blur-md border border-white/30 text-white rounded-full font-medium hover:bg-white hover:text-slate-900 transition-all">
+                        View Portfolio
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="py-12 bg-white border-b border-slate-100">
+            <div class="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div><div class="text-3xl font-bold text-brand-600 font-serif">10+</div><div class="text-slate-500 text-sm">Years Exp.</div></div>
+                <div><div class="text-3xl font-bold text-brand-600 font-serif">500+</div><div class="text-slate-500 text-sm">Weddings</div></div>
+                <div><div class="text-3xl font-bold text-brand-600 font-serif">100%</div><div class="text-slate-500 text-sm">Satisfaction</div></div>
+                <div><div class="text-3xl font-bold text-brand-600 font-serif">24</div><div class="text-slate-500 text-sm">Awards</div></div>
+            </div>
+        </section>
+
+        <!-- Preview Portfolio -->
+        <section class="py-24 bg-slate-50">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-4xl font-bold font-serif mb-4">Featured Stories</h2>
+                <div class="h-1 w-20 bg-brand-500 mx-auto mb-12"></div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div onclick="navigate('portfolio')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer shadow-lg">
+                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="text-white font-serif text-xl">View Gallery</span>
+                        </div>
+                    </div>
+                    <div onclick="navigate('portfolio')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer shadow-lg">
+                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="text-white font-serif text-xl">View Gallery</span>
+                        </div>
+                    </div>
+                    <div onclick="navigate('portfolio')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer shadow-lg">
+                        <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="text-white font-serif text-xl">View Gallery</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="navigate('portfolio')" class="mt-12 px-8 py-3 border border-slate-900 rounded-full hover:bg-slate-900 hover:text-white transition-colors">View All Work</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= VIEW: PORTFOLIO (PHOTOS) ================= -->
+    <div id="view-portfolio" class="view-section pt-24 pb-20 min-h-screen bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold font-serif mb-6">Our Portfolio</h2>
+                <!-- Filters -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button class="px-6 py-2 rounded-full bg-slate-900 text-white text-sm font-medium shadow-md">All</button>
+                    <button class="px-6 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-medium transition-colors">Weddings</button>
+                    <button class="px-6 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-medium transition-colors">Pre-Wedding</button>
+                    <button class="px-6 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-medium transition-colors">Engagement</button>
+                </div>
+            </div>
+
+            <!-- Masonry-ish Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Image Item -->
+                <div class="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer shadow-md" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-serif text-lg">Sarah & James</p>
+                        <p class="text-brand-300 text-sm">New York, 2023</p>
+                    </div>
+                </div>
+                <!-- Repeat for demo -->
+                <div class="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer shadow-md" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-serif text-lg">Elegant Wedding</p>
+                        <p class="text-brand-300 text-sm">Paris, 2023</p>
+                    </div>
+                </div>
+                <div class="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer shadow-md" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-serif text-lg">Garden Romance</p>
+                        <p class="text-brand-300 text-sm">Tuscany, 2022</p>
+                    </div>
+                </div>
+                <div class="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer shadow-md" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-serif text-lg">Grand Reception</p>
+                        <p class="text-brand-300 text-sm">London, 2023</p>
+                    </div>
+                </div>
+                <div class="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer shadow-md" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-serif text-lg">Intimate Ceremony</p>
+                        <p class="text-brand-300 text-sm">Kyoto, 2022</p>
+                    </div>
+                </div>
+                <div class="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer shadow-md" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-serif text-lg">Sunset Vows</p>
+                        <p class="text-brand-300 text-sm">Bali, 2023</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: VIDEOS ================= -->
+    <div id="view-videos" class="view-section pt-24 pb-20 min-h-screen bg-slate-900 text-white">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold font-serif mb-4">Cinematic Films</h2>
+            <p class="text-slate-400">Experience the emotion through motion.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+
+            <!-- Video 1 -->
+            <div class="bg-slate-800 rounded-2xl overflow-hidden shadow-2xl group cursor-pointer" onclick="openModal('videos/first.mp4')">
+                <div class="relative aspect-video">
+                    
+                    <!-- FIXED VIDEO -->
+                    <video 
+                        class="w-full h-full object-cover opacity-80 group-hover:opacity-60 transition-opacity"
+                        src="videos/first.mp4"
+                        muted
+                        loop
+                        playsinline
+                        onmouseover="this.play()"
+                        onmouseout="this.pause()">
+                    </video>
+
+                    <!-- Play Button -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="ph-fill ph-play text-3xl text-white ml-1"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <h3 class="text-xl font-bold font-serif mb-2">The Royal Wedding of Alex & Jordan</h3>
+                    <p class="text-slate-400 text-sm">Full Film • 12 Minutes</p>
+                </div>
+            </div>
+
+            <!-- Video 2 -->
+            <div class="bg-slate-800 rounded-2xl overflow-hidden shadow-2xl group cursor-pointer" onclick="openModal('videos/second.mp4')">
+                <div class="relative aspect-video">
+                    
+                    <!-- FIXED VIDEO -->
+                    <video 
+                        class="w-full h-full object-cover opacity-80 group-hover:opacity-60 transition-opacity"
+                        src="videos/second.mp4"
+                        muted
+                        loop
+                        playsinline
+                        onmouseover="this.play()"
+                        onmouseout="this.pause()">
+                    </video>
+
+                    <!-- Play Button -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="ph-fill ph-play text-3xl text-white ml-1"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <h3 class="text-xl font-bold font-serif mb-2">Garden Romance Highlight</h3>
+                    <p class="text-slate-400 text-sm">Teaser • 3 Minutes</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL VIDEO PLAYER ================= -->
+<div id="videoModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50">
+    <div class="relative w-full max-w-4xl">
+        
+        <!-- Close Button -->
+        <button onclick="closeModal()" class="absolute -top-10 right-0 text-white text-3xl">&times;</button>
+
+        <!-- Video Player -->
+        <video id="modalVideo" class="w-full rounded-xl" controls autoplay></video>
+    </div>
+</div>
+
+
+
+    <!-- ================= VIEW: PACKAGES ================= -->
+    <div id="view-packages" class="view-section pt-24 pb-20 min-h-screen bg-slate-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold font-serif mb-4">Investment</h2>
+                <p class="text-slate-600">Choose the perfect package for your special day.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Basic -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-8 hover:shadow-xl transition-all duration-300 flex flex-col">
+                    <h3 class="text-xl font-bold mb-2">Essential Moments</h3>
+                    <div class="text-3xl font-serif text-brand-600 mb-6">$1,999</div>
+                    <ul class="space-y-3 mb-8 text-slate-600 flex-1">
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> 8 Hours Coverage</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> 1 Photographer</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> 300 Edited Photos</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Online Gallery</li>
+                    </ul>
+                    <button onclick="navigate('booking')" class="w-full py-3 border border-slate-900 text-slate-900 rounded-full font-medium hover:bg-slate-900 hover:text-white transition-colors">Select Plan</button>
+                </div>
+
+                <!-- Premium -->
+                <div class="bg-white border-2 border-brand-500 rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4 flex flex-col">
+                    <span class="absolute top-0 right-0 bg-brand-500 text-white text-xs font-bold px-3 py-1 rounded-bl-2xl rounded-tr-2xl">POPULAR</span>
+                    <h3 class="text-xl font-bold mb-2">Cinematic Love Story</h3>
+                    <div class="text-3xl font-serif text-brand-600 mb-6">$3,499</div>
+                    <ul class="space-y-3 mb-8 text-slate-600 flex-1">
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> 12 Hours Coverage</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Photo + Video Team</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> 5 Min Cinematic Film</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Drone Footage</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Same Day Edit</li>
+                    </ul>
+                    <button onclick="navigate('booking')" class="w-full py-3 bg-brand-600 text-white rounded-full font-medium hover:bg-brand-700 transition-colors shadow-lg shadow-brand-200">Select Plan</button>
+                </div>
+
+                <!-- Luxury -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-8 hover:shadow-xl transition-all duration-300 flex flex-col">
+                    <h3 class="text-xl font-bold mb-2">Royal Legacy</h3>
+                    <div class="text-3xl font-serif text-brand-600 mb-6">$5,999</div>
+                    <ul class="space-y-3 mb-8 text-slate-600 flex-1">
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Full Weekend</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Full Production Team</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> 15 Min Documentary</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Custom Heirloom Album</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-check-circle text-green-500"></i> Live Streaming</li>
+                    </ul>
+                    <button onclick="navigate('booking')" class="w-full py-3 border border-slate-900 text-slate-900 rounded-full font-medium hover:bg-slate-900 hover:text-white transition-colors">Select Plan</button>
+                </div>
+            </div>
+
+            <!-- Add-ons -->
+            <div class="mt-20 max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="text-2xl font-bold font-serif mb-6 text-center">Available Add-ons</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <i class="ph ph-drone text-2xl text-slate-600"></i>
+                            <span class="font-medium">Extra Drone Coverage</span>
+                        </div>
+                        <span class="font-bold text-brand-600">+$500</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <i class="ph ph-broadcast text-2xl text-slate-600"></i>
+                            <span class="font-medium">Live Streaming Setup</span>
+                        </div>
+                        <span class="font-bold text-brand-600">+$800</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <i class="ph ph-film-strip text-2xl text-slate-600"></i>
+                            <span class="font-medium">Same Day Edit (Reception)</span>
+                        </div>
+                        <span class="font-bold text-brand-600">+$1,200</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <i class="ph ph-image text-2xl text-slate-600"></i>
+                            <span class="font-medium">Extra Photographer</span>
+                        </div>
+                        <span class="font-bold text-brand-600">+$600</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: BLOG ================= -->
+    <div id="view-blog" class="view-section pt-24 pb-20 min-h-screen bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold font-serif mb-4">The Journal</h2>
+                <p class="text-slate-600">Tips, trends, and stories from the wedding world.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <article class="group cursor-pointer">
+                    <div class="overflow-hidden rounded-2xl mb-4 aspect-video">
+                        <img src="https://images.unsplash.com/photo-1520854221256-17451cc330e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <span class="text-brand-600 text-xs font-bold uppercase tracking-wider">Tips</span>
+                    <h3 class="text-xl font-bold font-serif mt-2 mb-2 group-hover:text-brand-600 transition-colors">10 Tips for a Stress-Free Wedding Day</h3>
+                    <p class="text-slate-500 text-sm">Planning a wedding can be overwhelming. Here is our guide to keeping calm...</p>
+                </article>
+                <article class="group cursor-pointer">
+                    <div class="overflow-hidden rounded-2xl mb-4 aspect-video">
+                        <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <span class="text-brand-600 text-xs font-bold uppercase tracking-wider">Venues</span>
+                    <h3 class="text-xl font-bold font-serif mt-2 mb-2 group-hover:text-brand-600 transition-colors">Top 5 Outdoor Venues in New York</h3>
+                    <p class="text-slate-500 text-sm">Discover the most breathtaking locations for your outdoor ceremony...</p>
+                </article>
+                <article class="group cursor-pointer">
+                    <div class="overflow-hidden rounded-2xl mb-4 aspect-video">
+                        <img src="https://images.unsplash.com/photo-1522673607200-1645062cd958?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <span class="text-brand-600 text-xs font-bold uppercase tracking-wider">Fashion</span>
+                    <h3 class="text-xl font-bold font-serif mt-2 mb-2 group-hover:text-brand-600 transition-colors">Wedding Dress Trends for 2024</h3>
+                    <p class="text-slate-500 text-sm">From minimalist silk to bold colors, see what's trending this season...</p>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: BOOKING ================= -->
+    <div id="view-booking" class="view-section pt-24 pb-20 min-h-screen bg-slate-50">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold font-serif text-slate-900">Secure Your Date</h2>
+                <p class="text-slate-600 mt-2">Fill out the details below to start your journey with us.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+                <!-- Progress -->
+                <div class="bg-slate-100 h-2 w-full">
+                    <div class="bg-brand-600 h-2 w-1/3 transition-all duration-500"></div>
+                </div>
+
+                <div class="p-8 md:p-12">
+                    <h3 class="text-2xl font-bold mb-6 font-serif">Select Package</h3>
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <!-- Option 1 -->
+                        <div class="border-2 border-slate-100 rounded-2xl p-6 cursor-pointer hover:border-brand-500 hover:bg-brand-50 transition-all group" onclick="selectPackage(this)">
+                            <h4 class="text-lg font-bold mb-2">Essential</h4>
+                            <div class="text-2xl font-serif text-brand-600 mb-4">$1,999</div>
+                            <ul class="text-sm text-slate-600 space-y-2 mb-4">
+                                <li>• 8 Hours Coverage</li>
+                                <li>• 1 Photographer</li>
+                            </ul>
+                            <div class="w-full h-10 rounded-lg border border-slate-200 group-hover:border-brand-500 flex items-center justify-center text-slate-400 group-hover:text-brand-600">
+                                <i class="ph ph-circle"></i>
+                            </div>
+                        </div>
+                        <!-- Option 2 (Selected) -->
+                        <div class="border-2 border-brand-500 rounded-2xl p-6 cursor-pointer bg-brand-50 transition-all relative" onclick="selectPackage(this)">
+                            <span class="absolute top-0 right-0 bg-brand-600 text-white text-xs px-2 py-1 rounded-bl-lg">Selected</span>
+                            <h4 class="text-lg font-bold mb-2">Cinematic</h4>
+                            <div class="text-2xl font-serif text-brand-600 mb-4">$3,499</div>
+                            <ul class="text-sm text-slate-600 space-y-2 mb-4">
+                                <li>• 12 Hours Coverage</li>
+                                <li>• Photo + Video</li>
+                            </ul>
+                            <div class="w-full h-10 rounded-lg bg-brand-600 flex items-center justify-center text-white">
+                                <i class="ph-fill ph-check-circle"></i>
+                            </div>
+                        </div>
+                        <!-- Option 3 -->
+                        <div class="border-2 border-slate-100 rounded-2xl p-6 cursor-pointer hover:border-brand-500 hover:bg-brand-50 transition-all group" onclick="selectPackage(this)">
+                            <h4 class="text-lg font-bold mb-2">Royal</h4>
+                            <div class="text-2xl font-serif text-brand-600 mb-4">$5,999</div>
+                            <ul class="text-sm text-slate-600 space-y-2 mb-4">
+                                <li>• Full Weekend</li>
+                                <li>• Full Team</li>
+                            </ul>
+                            <div class="w-full h-10 rounded-lg border border-slate-200 group-hover:border-brand-500 flex items-center justify-center text-slate-400 group-hover:text-brand-600">
+                                <i class="ph ph-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Full Name</label>
+                            <input type="text" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all" placeholder="John Doe" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
+                            <input type="email" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all" placeholder="john@example.com" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Event Date</label>
+                            <input type="date" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Venue Location</label>
+                            <input type="text" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all" placeholder="City, Venue Name" />
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-4">
+                        <button onclick="navigate('home')" class="px-6 py-3 text-slate-600 font-medium hover:text-slate-900">Cancel</button>
+                        <button onclick="showSuccessModal()" class="px-8 py-3 bg-brand-600 text-white rounded-full font-medium hover:bg-brand-700 shadow-lg shadow-brand-200 transition-all">Submit Request</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: LOGIN ================= -->
+    <div id="view-login" class="view-section min-h-screen flex items-center justify-center bg-slate-50 pt-20">
+        <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl w-full max-w-md mx-4 border border-slate-100">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-serif font-bold text-slate-900 mb-2">Welcome Back</h1>
+                <p class="text-slate-500">Sign in to access your gallery or dashboard</p>
+            </div>
+
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-8">
+                <button class="flex-1 py-2 text-sm font-medium rounded-lg bg-white shadow text-slate-900">Client Login</button>
+                <button class="flex-1 py-2 text-sm font-medium rounded-lg text-slate-500 hover:text-slate-700">Admin Login</button>
+            </div>
+
+            <form class="space-y-4" onsubmit="event.preventDefault(); navigate('portal');">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                    <div class="relative">
+                        <i class="ph ph-envelope absolute left-3 top-3 text-slate-400"></i>
+                        <input type="email" class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" placeholder="name@example.com" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="ph ph-lock-key absolute left-3 top-3 text-slate-400"></i>
+                        <input type="password" class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" placeholder="••••••••" />
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-600 text-white rounded-xl font-medium hover:bg-brand-700 shadow-lg shadow-brand-200 mt-4 transition-all">Sign In</button>
+            </form>
+            
+            <div class="mt-6 text-center text-sm text-slate-500">
+                <p>Demo: Click Sign In to view Client Portal</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: CLIENT PORTAL ================= -->
+    <div id="view-portal" class="view-section min-h-screen bg-slate-50">
+        <nav class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center sticky top-0 z-40 shadow-sm">
+            <div class="font-serif font-bold text-2xl text-brand-600">Lumina<span class="text-slate-900">Client</span></div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-slate-600 hidden md:block">Welcome, Sarah & James</span>
+                <div class="w-9 h-9 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 font-bold text-sm border-2 border-white shadow-sm">S</div>
+                <button onclick="navigate('home')" class="text-slate-400 hover:text-slate-900 transition-colors"><i class="ph ph-sign-out text-xl"></i></button>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-6 py-12">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold font-serif text-slate-900 mb-2">Your Private Gallery</h1>
+                    <p class="text-slate-600">Wedding Date: November 15, 2023</p>
+                </div>
+                <div class="flex gap-2">
+                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase tracking-wide">Ready for Download</span>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600"><i class="ph ph-camera text-2xl"></i></div>
+                    <div>
+                        <div class="text-2xl font-bold text-slate-900">842</div>
+                        <div class="text-sm text-slate-500">Photos</div>
+                    </div>
+                    <button class="ml-auto text-slate-400 hover:text-brand-600"><i class="ph ph-download-simple text-xl"></i></button>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600"><i class="ph ph-video-camera text-2xl"></i></div>
+                    <div>
+                        <div class="text-2xl font-bold text-slate-900">3</div>
+                        <div class="text-sm text-slate-500">Films</div>
+                    </div>
+                    <button class="ml-auto text-slate-400 hover:text-brand-600"><i class="ph ph-play-circle text-xl"></i></button>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600"><i class="ph ph-file-text text-2xl"></i></div>
+                    <div>
+                        <div class="text-2xl font-bold text-slate-900">2</div>
+                        <div class="text-sm text-slate-500">Documents</div>
+                    </div>
+                    <button class="ml-auto text-slate-400 hover:text-brand-600"><i class="ph ph-eye text-xl"></i></button>
+                </div>
+            </div>
+
+            <!-- Gallery Grid -->
+            <h2 class="text-xl font-bold mb-6 font-serif">Preview Selection</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-12">
+                <!-- Image Item -->
+                <div class="aspect-square bg-slate-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-md transition-all" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                        <button class="p-2 bg-white rounded-full text-slate-900 hover:text-brand-600 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-all"><i class="ph-fill ph-heart"></i></button>
+                        <button class="p-2 bg-white rounded-full text-slate-900 hover:text-brand-600 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-all delay-75"><i class="ph ph-download-simple"></i></button>
+                    </div>
+                </div>
+                <!-- Repeat Items for Demo -->
+                <div class="aspect-square bg-slate-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-md transition-all" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1511285560982-1351cdeb9821?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" />
+                </div>
+                <div class="aspect-square bg-slate-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-md transition-all" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" />
+                </div>
+                <div class="aspect-square bg-slate-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-md transition-all" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" />
+                </div>
+                <div class="aspect-square bg-slate-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-md transition-all" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1522673607200-1645062cd958?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" />
+                </div>
+                <div class="aspect-square bg-slate-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-md transition-all" onclick="openModal('image')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover" />
+                </div>
+            </div>
+
+            <!-- Invoice Preview -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold font-serif">Payment History</h2>
+                    <button class="text-brand-600 text-sm font-medium hover:underline">View All Invoices</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-slate-500 text-sm border-b border-slate-100">
+                                <th class="py-3 font-medium">Invoice ID</th>
+                                <th class="py-3 font-medium">Date</th>
+                                <th class="py-3 font-medium">Amount</th>
+                                <th class="py-3 font-medium">Status</th>
+                                <th class="py-3 font-medium text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b border-slate-50 hover:bg-slate-50">
+                                <td class="py-4 font-medium text-slate-900">#INV-2023-001</td>
+                                <td class="py-4 text-slate-600">Oct 15, 2023</td>
+                                <td class="py-4 text-slate-900 font-medium">$1,750.00</td>
+                                <td class="py-4"><span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">Paid</span></td>
+                                <td class="py-4 text-right"><button class="text-slate-400 hover:text-brand-600"><i class="ph ph-download-simple"></i></button></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-4 font-medium text-slate-900">#INV-2023-002</td>
+                                <td class="py-4 text-slate-600">Nov 01, 2023</td>
+                                <td class="py-4 text-slate-900 font-medium">$1,749.00</td>
+                                <td class="py-4"><span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">Paid</span></td>
+                                <td class="py-4 text-right"><button class="text-slate-400 hover:text-brand-600"><i class="ph ph-download-simple"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: ADMIN DASHBOARD ================= -->
+    <div id="view-admin" class="view-section min-h-screen bg-slate-900 text-white flex overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col hidden md:flex">
+            <div class="p-6 border-b border-slate-800">
+                <h1 class="text-2xl font-serif font-bold text-brand-500">Lumina<span class="text-white">Admin</span></h1>
+                <p class="text-xs text-slate-500 mt-1">v2.4.0 Stable</p>
+            </div>
+            <div class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <button onclick="switchAdminTab('dashboard')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-900/20 transition-all">
+                    <i class="ph ph-squares-four text-xl"></i>
+                    <span class="font-medium">Dashboard</span>
+                </button>
+                <button onclick="switchAdminTab('bookings')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="ph ph-calendar text-xl"></i>
+                    <span class="font-medium">Bookings</span>
+                </button>
+                <button onclick="switchAdminTab('clients')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="ph ph-users text-xl"></i>
+                    <span class="font-medium">Clients</span>
+                </button>
+                <button onclick="switchAdminTab('gallery')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="ph ph-image text-xl"></i>
+                    <span class="font-medium">Gallery</span>
+                </button>
+                <button onclick="switchAdminTab('payments')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="ph ph-credit-card text-xl"></i>
+                    <span class="font-medium">Payments</span>
+                </button>
+                <button onclick="switchAdminTab('staff')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="ph ph-users-three text-xl"></i>
+                    <span class="font-medium">Staff</span>
+                </button>
+                <button onclick="switchAdminTab('marketing')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="ph ph-megaphone text-xl"></i>
+                    <span class="font-medium">Marketing</span>
+                </button>
+            </div>
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="navigate('home')" class="flex items-center gap-3 text-slate-400 hover:text-white w-full px-4 py-2 transition-colors">
+                    <i class="ph ph-sign-out text-xl"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-slate-950">
+            <!-- Header -->
+            <header class="h-20 border-b border-slate-800 flex items-center justify-between px-8 bg-slate-900/50 backdrop-blur sticky top-0 z-20">
+                <h2 id="admin-page-title" class="text-xl font-medium text-slate-200">Dashboard Overview</h2>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 text-slate-400 hover:text-white relative">
+                        <i class="ph ph-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-brand-500 rounded-full"></span>
+                    </button>
+                    <div class="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center font-bold text-sm">A</div>
+                </div>
+            </header>
+
+            <div class="p-8">
+                
+                <!-- TAB: DASHBOARD -->
+                <div id="admin-tab-dashboard" class="admin-tab-content active">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-3 bg-slate-800 rounded-xl text-brand-500"><i class="ph ph-currency-dollar text-2xl"></i></div>
+                                <span class="text-sm font-medium text-green-500 bg-green-500/10 px-2 py-1 rounded">+12%</span>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">$124,500</div>
+                            <div class="text-slate-500 text-sm">Total Revenue</div>
+                        </div>
+                        <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-3 bg-slate-800 rounded-xl text-blue-500"><i class="ph ph-calendar-check text-2xl"></i></div>
+                                <span class="text-sm font-medium text-green-500 bg-green-500/10 px-2 py-1 rounded">+2</span>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">18</div>
+                            <div class="text-slate-500 text-sm">Active Bookings</div>
+                        </div>
+                        <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-3 bg-slate-800 rounded-xl text-purple-500"><i class="ph ph-users-three text-2xl"></i></div>
+                                <span class="text-sm font-medium text-green-500 bg-green-500/10 px-2 py-1 rounded">+5%</span>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">45</div>
+                            <div class="text-slate-500 text-sm">New Clients</div>
+                        </div>
+                        <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-3 bg-slate-800 rounded-xl text-yellow-500"><i class="ph ph-warning-circle text-2xl"></i></div>
+                                <span class="text-sm font-medium text-red-500 bg-red-500/10 px-2 py-1 rounded">-3</span>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">12</div>
+                            <div class="text-slate-500 text-sm">Pending Tasks</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Bookings Table -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden mb-8">
+                        <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+                            <h3 class="text-lg font-medium text-slate-200">Recent Bookings</h3>
+                            <button class="text-sm text-brand-500 hover:text-brand-400 font-medium">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+                                    <tr>
+                                        <th class="p-4 font-medium">Client</th>
+                                        <th class="p-4 font-medium">Date</th>
+                                        <th class="p-4 font-medium">Package</th>
+                                        <th class="p-4 font-medium">Status</th>
+                                        <th class="p-4 font-medium text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 text-sm">
+                                    <tr class="hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 font-medium text-white">Alex & Jordan</td>
+                                        <td class="p-4 text-slate-400">Nov 15, 2023</td>
+                                        <td class="p-4"><span class="px-2 py-1 bg-slate-800 rounded text-xs border border-slate-700 text-slate-300">Premium</span></td>
+                                        <td class="p-4"><span class="px-2 py-1 bg-green-900/30 text-green-400 rounded text-xs font-medium">Confirmed</span></td>
+                                        <td class="p-4 text-right font-medium text-white">$3,499</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/30 transition-colors">
+                                        <td class="p-4 font-medium text-white">Sam & Taylor</td>
+                                        <td class="p-4 text-slate-400">Nov 20, 2023</td>
+                                        <td class="p-4"><span class="px-2 py-1 bg-slate-800 rounded text-xs border border-slate-700 text-slate-300">Luxury</span></td>
+                                        <td class="p-4"><span class="px-2 py-1 bg-yellow-900/30 text-yellow-400 rounded text-xs font-medium">Pending</span></td>
+                                        <td class="p-4 text-right font-medium text-white">$5,999</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Marketing & Advanced Features -->
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                            <h3 class="text-lg font-medium text-slate-200 mb-4">Marketing Tools</h3>
+                            <div class="space-y-3">
+                                <button class="w-full flex items-center justify-between p-4 bg-slate-800 rounded-xl hover:bg-slate-700 transition-colors group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 bg-blue-500/20 text-blue-400 rounded-lg"><i class="ph ph-envelope-simple"></i></div>
+                                        <span class="font-medium text-slate-300 group-hover:text-white">Send Email Campaign</span>
+                                    </div>
+                                    <i class="ph ph-arrow-right text-slate-500 group-hover:text-white"></i>
+                                </button>
+                                <button class="w-full flex items-center justify-between p-4 bg-slate-800 rounded-xl hover:bg-slate-700 transition-colors group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 bg-green-500/20 text-green-400 rounded-lg"><i class="ph ph-whatsapp-logo"></i></div>
+                                        <span class="font-medium text-slate-300 group-hover:text-white">WhatsApp Blast</span>
+                                    </div>
+                                    <i class="ph ph-arrow-right text-slate-500 group-hover:text-white"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-brand-900 to-slate-900 p-6 rounded-2xl border border-brand-800/30 relative overflow-hidden">
+                            <div class="relative z-10">
+                                <h3 class="text-lg font-medium text-white mb-2">AI Photo Selection</h3>
+                                <p class="text-slate-400 text-sm mb-4">Automatically select the best 50 photos from 2000+ raw images using our AI engine.</p>
+                                <button class="px-4 py-2 bg-white text-brand-900 rounded-lg text-sm font-bold hover:bg-brand-50 transition-colors">Run AI Analysis</button>
+                            </div>
+                            <i class="ph ph-sparkle absolute -bottom-4 -right-4 text-9xl text-white/5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: BOOKINGS (Placeholder) -->
+                <div id="admin-tab-bookings" class="admin-tab-content">
+                    <div class="bg-slate-900 p-12 rounded-2xl border border-slate-800 text-center">
+                        <i class="ph ph-calendar text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white">Booking Management</h3>
+                        <p class="text-slate-500 mt-2">View, approve, and schedule all upcoming weddings here.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: CLIENTS (Placeholder) -->
+                <div id="admin-tab-clients" class="admin-tab-content">
+                    <div class="bg-slate-900 p-12 rounded-2xl border border-slate-800 text-center">
+                        <i class="ph ph-users text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white">Client Database</h3>
+                        <p class="text-slate-500 mt-2">Manage client details, contacts, and preferences.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: GALLERY (Placeholder) -->
+                <div id="admin-tab-gallery" class="admin-tab-content">
+                    <div class="bg-slate-900 p-12 rounded-2xl border border-slate-800 text-center">
+                        <i class="ph ph-image text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white">Media Library</h3>
+                        <p class="text-slate-500 mt-2">Upload, organize, and watermark photos and videos.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: PAYMENTS (Placeholder) -->
+                <div id="admin-tab-payments" class="admin-tab-content">
+                    <div class="bg-slate-900 p-12 rounded-2xl border border-slate-800 text-center">
+                        <i class="ph ph-credit-card text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white">Payment Tracking</h3>
+                        <p class="text-slate-500 mt-2">Track invoices, deposits, and final payments.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: STAFF (Placeholder) -->
+                <div id="admin-tab-staff" class="admin-tab-content">
+                    <div class="bg-slate-900 p-12 rounded-2xl border border-slate-800 text-center">
+                        <i class="ph ph-users-three text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white">Staff Management</h3>
+                        <p class="text-slate-500 mt-2">Assign photographers and track team performance.</p>
+                    </div>
+                </div>
+
+                <!-- TAB: MARKETING (Placeholder) -->
+                <div id="admin-tab-marketing" class="admin-tab-content">
+                    <div class="bg-slate-900 p-12 rounded-2xl border border-slate-800 text-center">
+                        <i class="ph ph-megaphone text-6xl text-slate-700 mb-4"></i>
+                        <h3 class="text-xl font-bold text-white">Marketing Campaigns</h3>
+                        <p class="text-slate-500 mt-2">Create email newsletters and social media posts.</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- Image Modal -->
+    <div id="modal-image" class="fixed inset-0 z-[60] modal-overlay hidden flex items-center justify-center p-4" onclick="closeModal('image')">
+        <div class="relative max-w-5xl w-full max-h-[90vh] bg-black rounded-lg overflow-hidden shadow-2xl animate-fade-in">
+            <button class="absolute top-4 right-4 text-white/70 hover:text-white z-10" onclick="closeModal('image')">
+                <i class="ph ph-x text-3xl"></i>
+            </button>
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" class="w-full h-full object-contain max-h-[90vh]">
+            <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/90 to-transparent">
+                <h3 class="text-white text-xl font-serif">Sarah & James Wedding</h3>
+                <p class="text-slate-300 text-sm">Captured by Lumina Studio</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="modal-video" class="fixed inset-0 z-[60] modal-overlay hidden flex items-center justify-center p-4" onclick="closeModal('video')">
+        <div class="relative w-full max-w-4xl aspect-video bg-black rounded-lg overflow-hidden shadow-2xl animate-fade-in">
+            <button class="absolute top-4 right-4 text-white/70 hover:text-white z-10" onclick="closeModal('video')">
+                <i class="ph ph-x text-3xl"></i>
+            </button>
+            <!-- Embed Placeholder -->
+            <div class="w-full h-full flex items-center justify-center bg-slate-900">
+                <div class="text-center">
+                    <i class="ph-fill ph-play-circle text-6xl text-brand-600 mb-4"></i>
+                    <p class="text-white font-serif text-xl">Video Player Placeholder</p>
+                    <p class="text-slate-500 text-sm mt-2">(YouTube/Vimeo Embed Would Go Here)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="modal-success" class="fixed inset-0 z-[60] modal-overlay hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl animate-slide-up">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="ph-fill ph-check text-4xl text-green-600"></i>
+            </div>
+            <h3 class="text-2xl font-bold font-serif text-slate-900 mb-2">Request Sent!</h3>
+            <p class="text-slate-600 mb-8">Thank you for choosing Lumina. We have received your booking request and will contact you within 24 hours to confirm availability.</p>
+            <button onclick="closeModal('success'); navigate('home')" class="w-full py-3 bg-slate-900 text-white rounded-full font-medium hover:bg-slate-800 transition-colors">Back to Home</button>
+        </div>
+    </div>
+
+    <!-- Footer (Only visible on Home/Public Views) -->
+    <footer id="main-footer" class="bg-slate-900 text-white pt-20 pb-10">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div>
+                    <div class="text-2xl font-serif font-bold text-brand-500 mb-6">Lumina</div>
+                    <p class="text-slate-400 leading-relaxed">
+                        Capturing the essence of love through cinematic storytelling and timeless photography.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-4 text-slate-400">
+                        <li class="hover:text-brand-500 cursor-pointer transition-colors" onclick="navigate('home')">About Us</li>
+                        <li class="hover:text-brand-500 cursor-pointer transition-colors" onclick="navigate('portfolio')">Portfolio</li>
+                        <li class="hover:text-brand-500 cursor-pointer transition-colors" onclick="navigate('packages')">Pricing</li>
+                        <li class="hover:text-brand-500 cursor-pointer transition-colors" onclick="navigate('blog')">Contact</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6">Contact</h4>
+                    <ul class="space-y-4 text-slate-400">
+                        <li class="flex items-center gap-3"><i class="ph ph-phone"></i> +1 (555) 123-4567</li>
+                        <li class="flex items-center gap-3"><i class="ph ph-envelope"></i> hello@luminastudio.com</li>
+                        <li class="flex items-center gap-3"><i class="ph ph-map-pin"></i> 123 Love Lane, NY</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6">Newsletter</h4>
+                    <div class="flex gap-2">
+                        <input type="email" placeholder="Email Address" class="bg-slate-800 border-none rounded-lg px-4 py-2 w-full text-sm focus:ring-1 focus:ring-brand-500" />
+                        <button class="bg-brand-600 p-2 rounded-lg hover:bg-brand-700 transition-colors"><i class="ph ph-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">
+                © 2023 Lumina Studio. All rights reserved. Designed for Demo.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Navigation Logic
+        function navigate(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show target view
+            const target = document.getElementById('view-' + viewName);
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo(0, 0);
+            }
+
+            // Handle Navbar/Footer visibility
+            const nav = document.getElementById('public-nav');
+            const footer = document.getElementById('main-footer');
+            
+            if (viewName === 'admin' || viewName === 'portal') {
+                nav.style.display = 'none';
+                footer.style.display = 'none';
+            } else {
+                nav.style.display = 'block';
+                footer.style.display = 'block';
+            }
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Admin Tab Switching
+        function switchAdminTab(tabName) {
+            // Update Title
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'bookings': 'Booking Management',
+                'clients': 'Client Database',
+                'gallery': 'Media Library',
+                'payments': 'Payment Tracking',
+                'staff': 'Staff Management',
+                'marketing': 'Marketing Campaigns'
+            };
+            document.getElementById('admin-page-title').innerText = titles[tabName];
+
+            // Update Buttons
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-lg', 'shadow-brand-900/20');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            event.currentTarget.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+            event.currentTarget.classList.add('bg-brand-600', 'text-white', 'shadow-lg', 'shadow-brand-900/20');
+
+            // Update Content
+            document.querySelectorAll('.admin-tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('admin-tab-' + tabName).classList.add('active');
+        }
+
+        // Package Selection Visual
+        function selectPackage(element) {
+            // Reset all
+            document.querySelectorAll('#view-booking .border-2').forEach(el => {
+                el.classList.remove('border-brand-500', 'bg-brand-50', 'relative');
+                el.querySelector('.w-10').classList.remove('bg-brand-600', 'text-white');
+                el.querySelector('.w-10').innerHTML = '<i class="ph ph-circle"></i>';
+                // Remove "Selected" badge if exists
+                const badge = el.querySelector('span');
+                if(badge) badge.remove();
+            });
+
+            // Set Active
+            element.classList.add('border-brand-500', 'bg-brand-50', 'relative');
+            element.querySelector('.w-10').classList.add('bg-brand-600', 'text-white');
+            element.querySelector('.w-10').innerHTML = '<i class="ph-fill ph-check-circle"></i>';
+            
+            // Add Badge
+            const badge = document.createElement('span');
+            badge.className = 'absolute top-0 right-0 bg-brand-600 text-white text-xs px-2 py-1 rounded-bl-lg';
+            badge.innerText = 'Selected';
+            element.appendChild(badge);
+        }
+
+        // Modal Logic
+        function openModal(type) {
+            document.getElementById('modal-' + type).classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeModal(type) {
+            document.getElementById('modal-' + type).classList.add('hidden');
+            document.body.style.overflow = 'auto'; // Restore scrolling
+        }
+
+        function showSuccessModal() {
+            openModal('success');
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('public-nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-md');
+                nav.classList.replace('h-20', 'h-16');
+            } else {
+                nav.classList.remove('shadow-md');
+                nav.classList.replace('h-16', 'h-20');
+            }
+        });
+    </script>
+
+    <!-- ================= SCRIPT ================= -->
+<script>
+function openModal(videoSrc) {
+    const modal = document.getElementById("videoModal");
+    const video = document.getElementById("modalVideo");
+
+    video.src = videoSrc;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeModal() {
+    const modal = document.getElementById("videoModal");
+    const video = document.getElementById("modalVideo");
+
+    video.pause();
+    video.src = "";
+    modal.classList.add("hidden");
+}
+</script>
+</body>
+</html>
+
